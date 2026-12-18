@@ -1,36 +1,23 @@
-# AI FAQ Chatbot for a Small Business
+# FAQ chatbot
 
-A chat widget for a business website that answers customer questions (opening hours, prices, services, payment) **only from the business's own information**. It doesn't make up prices or promises. When it doesn't know, it points the customer to phone or email.
+A chat widget for a small business website. It answers questions about opening hours, prices, repairs and so on, using only the text in `knowledge/faq.md`. The demo is for "Fietsenmaker Van Dam", a bike repair shop I made up.
 
-Demo business: *Fietsenmaker Van Dam*, a fictional bike repair shop in Utrecht.
+The idea is that the owner can keep that file up to date themselves, without touching any code. If something isn't in the file, the bot says it doesn't know and gives the shop's phone number instead of making something up.
 
-## Features
-- Answers from one editable file (`knowledge/faq.md`). The owner updates the text and the bot follows, with no code changes.
-- Replies in the customer's language (Dutch, English and others)
-- Keeps track of the conversation, so follow-up questions work
-- Chat widget in the bottom-right corner with suggested questions; works on mobile
-- **Cost control**: the business information is prompt-cached, so repeat questions cost a fraction; history is capped; short answers
-- **Demo mode** without an API key (simple keyword lookup), so you can show it anywhere
-- Clear error messages for customers when the API is busy or unreachable
+It uses the Claude API (Anthropic). The business info goes into the system prompt and is cached, so follow-up questions are cheaper. Only the last 12 messages are sent along, and answers are kept short.
 
-## Run it
 ```bash
 pip install flask anthropic
 
-# demo without AI:
-DEMO_MODE=1 python app.py          # → http://localhost:5000
-
-# with Claude:
-ant auth login                     # or: export ANTHROPIC_API_KEY=...
-python app.py
+DEMO_MODE=1 python app.py   # without an API key, http://localhost:5000
+python app.py               # with the API (set ANTHROPIC_API_KEY first)
 ```
 
-Settings (environment variables): `BUSINESS_NAME`, `CHAT_MODEL` (default `claude-opus-5-5`), `PORT`, `DEMO_MODE`.
+Demo mode doesn't use AI. It just looks up the section of the FAQ file that best matches the question. That's handy for showing the widget, but it's much dumber than the real thing.
 
-## Adapting it for a client
-1. Replace `knowledge/faq.md` with the client's information (opening hours, prices, policies, FAQ).
-2. Set `BUSINESS_NAME` and the colour in `templates/index.html` (`--accent`).
-3. Deploy, for example on Render, Railway or a small VPS, and add the widget to their site.
+You can change the business name with `BUSINESS_NAME`, the model with `CHAT_MODEL`, and the colour with `--accent` in `templates/index.html`.
 
-## How it works
-`bot.py` sends the conversation to the Claude API with a system prompt that contains the full business information and the rule to answer only from it. The safety fallback (`fallbacks="default"`) automatically retries a declined request on a fallback model.
+## Limitations
+- It can't book appointments or look anything up. It only answers questions.
+- The conversation is kept in the browser and is gone after a refresh.
+- There's no rate limiting yet, so it would need that before going on a busy site.

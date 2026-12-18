@@ -1,13 +1,17 @@
-# Portfolio: Python automation, data and AI chatbots
+# python-automation-portfolio
 
-| # | Project | What it shows |
-|---|---|---|
-| 1 | [Web Scraper → Excel/CSV](01-web-scraper/) | Scraping a catalogue (1,000 products, 50 categories) into a filterable Excel file with a summary sheet |
-| 2 | [Spreadsheet Cleaner](02-data-cleaner/) | Messy customer export → clean, deduplicated data plus a report of what still needs a check |
-| 3 | [AI FAQ Chatbot](03-faq-chatbot/) | A website chat widget that answers customer questions from the business's own information |
+Hi, I'm studying Artificial Intelligence in Utrecht. This repo has three small tools I built to show the kind of work I take on as a freelancer: getting data off websites, fixing messy spreadsheets, and a chatbot for a business website.
 
-All projects are Python and run locally:
+- [01-web-scraper](01-web-scraper/): scrapes a product catalogue (1,000 books) into Excel/CSV
+- [02-data-cleaner](02-data-cleaner/): cleans up a messy customer list and tells you what it couldn't fix
+- [03-faq-chatbot](03-faq-chatbot/): a chat widget that answers questions for a (made-up) bike repair shop
+
+Everything is Python. To run any of them:
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Each folder has its own README with details.

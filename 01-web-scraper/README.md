@@ -1,31 +1,21 @@
-# Web Scraper → Excel / CSV
+# Web scraper
 
-Scrapes every product from an online catalogue and delivers a clean, filterable Excel file plus a CSV.
+Scrapes all products from [books.toscrape.com](https://books.toscrape.com) (a site that exists for practising scraping) and saves them as a CSV and an Excel file.
 
-**Demo target:** [books.toscrape.com](https://books.toscrape.com), a sandbox site built for scraping practice (1,000 products, 50 categories).
+It goes through every category and every page, and saves title, category, price, rating, stock and the product URL. With `--details` it also opens each product page for the UPC, the exact stock count and the description. That's slower, so it's off by default.
 
-## What it does
-- Walks all categories and follows pagination automatically
-- Pulls title, category, price, star rating, stock status and URL
-- Optional `--details`: opens each product page for the UPC, exact stock count and description
-- Retries failed requests with backoff and waits between requests so it doesn't overload the site
-- Exports:
-  - `.csv` (UTF-8, opens cleanly in Excel)
-  - `.xlsx` with a **Products** sheet (frozen header, filters, auto column widths) and a **Summary** sheet (count, average price and average rating per category)
+The Excel file has two sheets: all products (with filters on the header row), and a summary per category with the number of products, average price and average rating.
 
-## Run it
 ```bash
-pip install requests beautifulsoup4 pandas openpyxl
-python scraper.py                                  # everything
-python scraper.py --category travel --details      # one category, full details
-python scraper.py --max-pages 1 --out quick_test   # fast sample
+python scraper.py                                # whole site, ~1,000 products, takes about a minute
+python scraper.py --category travel --details    # one category, with details
+python scraper.py --max-pages 1 --out test       # quick test run
 ```
 
-## Sample output
-- `sample_travel.xlsx` / `.csv`: the Travel category with full details (11 products)
-- `sample_all.xlsx` / `.csv`: the full catalogue (1,000 products, 50 categories)
+`sample_all.xlsx` is the output of a full run. `sample_travel.xlsx` shows the extra columns you get with `--details`.
 
-## Adapting it for a client
-Only the CSS selectors in `parse_card` / `add_details` are site-specific. The session, retry, pagination and export logic stay the same, so a new site usually takes an hour or two.
-
-> I only scrape publicly available data, and I respect each site's terms and robots.txt.
+## Notes
+- There's a 0.3 s pause between requests, and failed requests are retried a few times.
+- For a different site, you mostly only need to change the selectors in `parse_card` and `add_details`.
+- It reads plain HTML. Sites that load their content with JavaScript would need something like Playwright.
+- I only scrape public data, and I check a site's terms first.

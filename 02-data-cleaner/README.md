@@ -1,37 +1,30 @@
-# Spreadsheet Cleaner (Excel / CSV)
+# Spreadsheet cleaner
 
-Turns a messy customer export into a clean, deduplicated spreadsheet, plus a report of what changed and what still needs a human check.
+Takes a messy customer list (Excel or CSV) and returns a cleaned-up version. It's aimed at Dutch data: +31 phone numbers, postcodes like 1234 AB, dates written day-first, and amounts like € 1.234,56.
 
-## Before → after
+Some examples from the demo file:
+
 | Before | After |
 |---|---|
 | `PIETER visser` | `Pieter Visser` |
-| `sophie van den Berg` | `Sophie van den Berg` (Dutch particles kept lowercase) |
-| ` PIETER.DEJONG@EXAMPLE.COM ` | `pieter.dejong@example.com` |
-| `06-31322817`, `0031612345678`, `(06) 67800837` | `+31 6 3132 2817` (one format) |
-| `1647am`, ` 9570  fn ` | `1647 AM`, `9570 FN` |
-| `15-08-2023`, `2/11/2025`, `5 mrt 2024` | real dates: `2023-08-15`, `2025-11-02`, `2024-03-05` |
-| `€ 3.914,70`, `EUR 2985.45`, `1.481,79` | numbers: `3914.70`, `2985.45`, `1481.79` |
-| `ROTTERDAM`, `den haag` | `Rotterdam`, `Den Haag` |
-| `onbekend`, `n/a` | empty |
+| `sophie van den Berg` | `Sophie van den Berg` |
+| `06-31322817` / `0031612345678` / `(06) 67800837` | `+31 6 3132 2817` |
+| `1647am` | `1647 AM` |
+| `2/11/2025`, `5 mrt 2024` | `2025-11-02`, `2024-03-05` |
+| `€ 3.914,70` | `3914.7` |
 
-## What it does
-- **Detects column types from the header** (Dutch and English): name, email, phone, postcode, city, date, amount
-- **Normalises** each value: casing, whitespace, phone format, Dutch postcodes, dates (day first), amounts with `.` and `,` in either role
-- **Removes** empty rows and duplicates (same email, or same name + phone when there's no email)
-- **Never guesses silently**: anything it can't fix (an email without `@`, a postcode like `123`) is kept as it was, listed on a *Needs review* sheet and highlighted yellow
-- Reads `.xlsx` and `.csv`, and detects `;` vs `,` separators (Dutch Excel exports use `;`)
+It works out which column is which from the header names (`naam`, `e-mail`, `telefoon`, `postcode`, ...), so the columns don't need to be in a fixed order. It also removes empty rows and duplicates, where a duplicate means the same email address, or the same name and phone number if there's no email.
 
-## Output (one Excel file)
-1. **Report**: rows in/out, empties and duplicates removed, rows that need review, and the type detected for each column
-2. **Clean data**: the result, with a *Source row* column so every row traces back to the original
-3. **Needs review**: row, column and problem
-4. **Removed duplicates**: so nothing disappears without a trace
+If it can't fix a value, for example an email without an @ or a postcode like `123`, it leaves that value alone. The cell is marked yellow and also listed on a separate "Needs review" sheet, so someone can check it by hand. I think that's better than having the script guess.
 
-## Run it
 ```bash
-pip install pandas openpyxl
-python make_messy_sample.py            # creates klanten_rommelig.xlsx (demo data, all fake)
-python clean.py klanten_rommelig.xlsx  # -> klanten_rommelig_clean.xlsx
+python make_messy_sample.py             # makes klanten_rommelig.xlsx (fake data)
+python clean.py klanten_rommelig.xlsx   # writes klanten_rommelig_clean.xlsx
 ```
-Demo result: 145 rows in → 120 clean rows (4 empty and 21 duplicates removed; problem cells flagged).
+
+On the demo file: 145 rows in, 120 rows out (4 empty rows and 21 duplicates removed).
+
+## Limitations
+- Column detection only works if the headers are named something sensible. With headers like "Column1" every column is treated as plain text.
+- The duplicate check doesn't catch the same person with two different email addresses.
+- Names are capitalised by rules, so unusual names can come out wrong.
